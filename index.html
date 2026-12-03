@@ -153,6 +153,13 @@ $("fs").onclick=function(){var v=$("viewer");
   if(document.fullscreenElement)document.exitFullscreen();
   else if(v.requestFullscreen)v.requestFullscreen().catch(function(){});
   else if(v.webkitRequestFullscreen)v.webkitRequestFullscreen()};
+/* --- ?d=N ile tek dersi doğrudan aç (Wix ders sayfaları için) --- */
+var qd=parseInt(new URLSearchParams(location.search).get("d"),10),SOLO=null;
+DERS.forEach(function(d){if(d.id===qd)SOLO=d});
+if(SOLO){document.querySelector("header").style.display="none";document.querySelector("main").style.display="none";
+  $("back").style.display="none";
+  cur=SOLO;k=Math.min(+ls("imaret_dn_"+SOLO.id)||1,SOLO.n);$("vt").textContent=SOLO.ad;$("tot").textContent=SOLO.n;$("rng").max=SOLO.n;
+  $("viewer").classList.add("on");show();window.onpopstate=null}
 document.addEventListener("keydown",function(e){if(!cur||e.target.tagName==="INPUT")return;
   if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){e.preventDefault();go(k+1)}
   else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(k-1)}
