@@ -37,6 +37,8 @@ header small{display:block;font-weight:normal;opacity:.85;font-size:12px}
 .foot input[type=range]{flex:1;accent-color:var(--g)}
 .foot .ct{font-size:13px;min-width:86px;text-align:center}
 .foot .ct input{width:48px;padding:3px;border-radius:4px;border:0;text-align:center;font-size:13px}
+body.max .vbar,body.max .foot{display:none}
+body.max #viewer .stage::after{content:"Çıkmak için iki kez dokunun";position:absolute;top:6px;right:8px;font-size:11px;color:#fff;opacity:.5}
 .note{font-size:12px;color:#667;text-align:center;margin:18px 0 6px}
 </style>
 </head>
@@ -113,17 +115,26 @@ $("rng").oninput=function(){go(+this.value)};
 $("pg").onchange=function(){go(parseInt(this.value,10)||k)};
 $("back").onclick=function(){history.back()};
 window.onpopstate=function(){if(cur)close()};
-$("fs").onclick=function(){var v=$("viewer");
-  if(document.fullscreenElement)document.exitFullscreen();
-  else if(v.requestFullscreen)v.requestFullscreen().catch(function(){});
-  else if(v.webkitRequestFullscreen)v.webkitRequestFullscreen()};
-/* --- ?d=N ile tek dersi doğrudan aç (Wix ders sayfaları için) --- */
-var qd=parseInt(new URLSearchParams(location.search).get("d"),10),SOLO=null;
+var INFRAME=(function(){try{return window.self!==window.top}catch(e){return true}})();
+$("fs").onclick=function(){
+  if(!cur)return;
+  if(INFRAME){ /* Wix içinde tam ekran izni yok: yeni sekmede aç */
+    window.open(location.origin+location.pathname+"?d="+cur.id+"&s="+k+"&fs=1","_blank");return}
+  var v=$("viewer");
+  if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+  if(document.body.classList.contains("max")){document.body.classList.remove("max");return}
+  var rq=v.requestFullscreen||v.webkitRequestFullscreen;
+  if(rq){try{var pr=rq.call(v);if(pr&&pr.catch)pr.catch(function(){document.body.classList.add("max")})}catch(e){document.body.classList.add("max")}}
+  else document.body.classList.add("max");
+};
+/* --- ?d=N ile tek dersi doğrudan aç, &s=slayt --- */
+var QP=new URLSearchParams(location.search),qd=parseInt(QP.get("d"),10),qs=parseInt(QP.get("s"),10),SOLO=null;
 DERS.forEach(function(d){if(d.id===qd)SOLO=d});
 if(SOLO){document.querySelector("header").style.display="none";document.querySelector("main").style.display="none";
   $("back").style.display="none";
-  cur=SOLO;k=Math.min(+ls("imaret_dn_"+SOLO.id)||1,SOLO.n);$("vt").textContent=SOLO.ad;$("tot").textContent=SOLO.n;$("rng").max=SOLO.n;
+  cur=SOLO;k=Math.min(qs||+ls("imaret_dn_"+SOLO.id)||1,SOLO.n);$("vt").textContent=SOLO.ad;$("tot").textContent=SOLO.n;$("rng").max=SOLO.n;
   $("viewer").classList.add("on");show();window.onpopstate=null}
+$("stage").addEventListener("dblclick",function(){document.body.classList.remove("max")});
 document.addEventListener("keydown",function(e){if(!cur||e.target.tagName==="INPUT")return;
   if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){e.preventDefault();go(k+1)}
   else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(k-1)}
