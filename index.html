@@ -90,12 +90,12 @@ DERS.forEach(function(d){
   var last=+ls("imaret_dn_"+d.id)||0;
   var b=document.createElement("button");b.className="card";
   b.innerHTML='<img loading="lazy" src="s/'+d.id+'/1.webp" alt=""><div><b>'+d.ad+'</b><span>'+d.n+' slayt'+(last>1?'<em>'+last+'. slaytta</em>':'')+'</span></div>';
-  b.onclick=function(){open(d)};g.appendChild(b);
+  b.onclick=function(){openDers(d)};g.appendChild(b);
 });
 
 /* --- görüntüleyici --- */
 var cur=null,k=1,cache={};
-function open(d){cur=d;k=Math.min(+ls("imaret_dn_"+d.id)||1,d.n);
+function openDers(d){cur=d;k=Math.min(+ls("imaret_dn_"+d.id)||1,d.n);
   $("vt").textContent=d.ad;$("tot").textContent=d.n;$("rng").max=d.n;
   $("viewer").classList.add("on");history.pushState({v:1},"");show()}
 function src(i){return "s/"+cur.id+"/"+i+".webp"}
@@ -103,18 +103,18 @@ function pre(i){if(i<1||i>cur.n)return;var s=src(i);if(!cache[s]){cache[s]=new I
 function show(){$("img").src=src(k);$("img").alt=cur.ad+" – slayt "+k;
   $("pg").value=k;$("rng").value=k;ls("imaret_dn_"+cur.id,k);pre(k+1);pre(k+2);pre(k-1)}
 function go(i){if(!cur)return;i=Math.max(1,Math.min(cur.n,i));if(i!==k){k=i;show()}}
-function close(){$("viewer").classList.remove("on");cur=null;
+function closeViewer(){$("viewer").classList.remove("on");cur=null;
   if(document.fullscreenElement)document.exitFullscreen();
   /* kartlardaki "x. slaytta" bilgisini tazele */
   g.innerHTML="";DERS.forEach(function(d){var last=+ls("imaret_dn_"+d.id)||0;var b=document.createElement("button");b.className="card";
   b.innerHTML='<img loading="lazy" src="s/'+d.id+'/1.webp" alt=""><div><b>'+d.ad+'</b><span>'+d.n+' slayt'+(last>1?'<em>'+last+'. slaytta</em>':'')+'</span></div>';
-  b.onclick=function(){open(d)};g.appendChild(b)})}
+  b.onclick=function(){openDers(d)};g.appendChild(b)})}
 $("prev").onclick=$("pl").onclick=function(){go(k-1)};
 $("next").onclick=$("nl").onclick=function(){go(k+1)};
 $("rng").oninput=function(){go(+this.value)};
 $("pg").onchange=function(){go(parseInt(this.value,10)||k)};
 $("back").onclick=function(){history.back()};
-window.onpopstate=function(){if(cur)close()};
+window.onpopstate=function(){if(cur)closeViewer()};
 var INFRAME=(function(){try{return window.self!==window.top}catch(e){return true}})();
 $("fs").onclick=function(){
   if(!cur)return;
