@@ -87,7 +87,7 @@ var $=function(i){return document.getElementById(i)};
 /* --- ders kartları --- */
 var g=$("grid");
 DERS.forEach(function(d){
-  var last=+ls("imaret_dn_"+d.id)||0;
+  var last=Math.min(+ls("imaret_dn_"+d.id)||0,d.n);
   var b=document.createElement("button");b.className="card";
   b.innerHTML='<img loading="lazy" src="s/'+d.id+'/1.webp" alt=""><div><b>'+d.ad+'</b><span>'+d.n+' slayt'+(last>1?'<em>'+last+'. slaytta</em>':'')+'</span></div>';
   b.onclick=function(){openDers(d)};g.appendChild(b);
@@ -106,7 +106,7 @@ function go(i){if(!cur)return;i=Math.max(1,Math.min(cur.n,i));if(i!==k){k=i;show
 function closeViewer(){$("viewer").classList.remove("on");cur=null;
   if(document.fullscreenElement)document.exitFullscreen();
   /* kartlardaki "x. slaytta" bilgisini tazele */
-  g.innerHTML="";DERS.forEach(function(d){var last=+ls("imaret_dn_"+d.id)||0;var b=document.createElement("button");b.className="card";
+  g.innerHTML="";DERS.forEach(function(d){var last=Math.min(+ls("imaret_dn_"+d.id)||0,d.n);var b=document.createElement("button");b.className="card";
   b.innerHTML='<img loading="lazy" src="s/'+d.id+'/1.webp" alt=""><div><b>'+d.ad+'</b><span>'+d.n+' slayt'+(last>1?'<em>'+last+'. slaytta</em>':'')+'</span></div>';
   b.onclick=function(){openDers(d)};g.appendChild(b)})}
 $("prev").onclick=$("pl").onclick=function(){go(k-1)};
