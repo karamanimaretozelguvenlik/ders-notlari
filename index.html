@@ -113,7 +113,7 @@ if(Date.now()-ok<30*864e5)unlock();
 $("lf").onsubmit=function(e){
   e.preventDefault();$("err").textContent="Kontrol ediliyor…";
   passP.then(function(p){
-    if(!p){$("err").textContent="Şifre doğrulanamadı, bağlantınızı kontrol edin.";return}
+    if(!p){$("err").textContent="Şifre doğrulanamadı. Kurumla iletişime geçin.";return}
     if(norm($("pw").value)===norm(p)){unlock()}else{$("err").textContent="Şifre hatalı."}
   });
 };
