@@ -23,13 +23,6 @@ header small{display:block;font-weight:normal;opacity:.85;font-size:12px}
 .card b{font-size:15px;color:var(--b)}
 .card span{font-size:12px;color:#667;white-space:nowrap}
 .card em{font-style:normal;font-size:11px;background:var(--g);color:#fff;border-radius:10px;padding:2px 7px;margin-left:4px}
-#lock{position:fixed;inset:0;background:linear-gradient(135deg,var(--b),var(--b2));display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
-#lock form{background:#fff;border-radius:14px;padding:24px;width:100%;max-width:340px;text-align:center;border-top:4px solid var(--g)}
-#lock h2{color:var(--b);font-size:18px;margin-bottom:6px}
-#lock p{font-size:13px;color:#556;margin-bottom:14px}
-#lock input{width:100%;padding:12px;border:2px solid #cdd5ee;border-radius:8px;font-size:16px;margin-bottom:10px}
-#lock button{width:100%;padding:12px;background:var(--b);color:#fff;border-radius:8px;font-weight:bold}
-#err{color:#c0392b;font-size:13px;min-height:18px}
 #viewer{position:fixed;inset:0;background:#10142a;display:none;flex-direction:column;z-index:40}
 #viewer.on{display:flex}
 .vbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--b);color:#fff;border-bottom:2px solid var(--g)}
@@ -48,16 +41,6 @@ header small{display:block;font-weight:normal;opacity:.85;font-size:12px}
 </style>
 </head>
 <body>
-<div id="lock">
-  <form id="lf">
-    <h2>Kursiyer Girişi</h2>
-    <p>Ders notlarını görüntülemek için kursiyer şifresini girin.</p>
-    <input id="pw" type="password" autocomplete="current-password" placeholder="Şifre">
-    <div id="err"></div>
-    <button type="submit">Giriş</button>
-  </form>
-</div>
-
 <header>
   <div><h1>KARAMAN İMARET ÖZEL GÜVENLİK EĞİTİM KURUMU<small>Ders Notları · Sunumlar</small></h1></div>
 </header>
@@ -96,27 +79,8 @@ var DERS=[
  {id:7,ad:"Temel İlk Yardım",n:158},
  {id:8,ad:"Etkili İletişim",n:136}
 ];
-var SB="https://geotjcoibwcruvbhtjyr.supabase.co/rest/v1/ders_programi_state?select=data&id=eq.1",
-    KEY="sb_publishable_4eF06qVK23mZh11A4BQTJg_V7kg7fpz";
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var $=function(i){return document.getElementById(i)};
-
-/* --- şifre: ders programı panelindeki kursiyer şifresi --- */
-var passP=fetch(SB,{headers:{apikey:KEY,Authorization:"Bearer "+KEY}})
-  .then(function(r){return r.json()})
-  .then(function(d){return (d&&d[0]&&d[0].data&&d[0].data.customStudentPass)||null})
-  .catch(function(){return null});
-function norm(s){return String(s||"").trim().toLocaleLowerCase("tr")}
-function unlock(){$("lock").style.display="none";ls("imaret_dn_ok",Date.now())}
-var ok=+ls("imaret_dn_ok")||0;
-if(Date.now()-ok<30*864e5)unlock();
-$("lf").onsubmit=function(e){
-  e.preventDefault();$("err").textContent="Kontrol ediliyor…";
-  passP.then(function(p){
-    if(!p){$("err").textContent="Şifre doğrulanamadı. Kurumla iletişime geçin.";return}
-    if(norm($("pw").value)===norm(p)){unlock()}else{$("err").textContent="Şifre hatalı."}
-  });
-};
 
 /* --- ders kartları --- */
 var g=$("grid");
